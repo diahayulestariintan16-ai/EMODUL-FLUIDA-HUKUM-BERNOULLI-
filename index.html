@@ -569,6 +569,10 @@ window.MathJax = {
         $$\text{Pipa mendatar } (h_1 = h_2): \quad P_1 + \frac{1}{2}\rho v_1^2 = P_2 + \frac{1}{2}\rho v_2^2$$
       </div>
       <p style="color:var(--pink-neon); font-weight:600; font-size:0.92rem;">Asas Bernoulli: Pada ketinggian sama, di tempat kelajuan fluida besar ($v$ besar) tekanan statisnya kecil ($P$ kecil).</p>
+      <div class="edp-scenario" style="margin-top:12px;">
+        <strong>🔧 Jembatan Menuju Tantangan Rekayasa STEM (Tahap <em>Ask</em>):</strong><br>
+        Pemahamanmu tentang penurunan tekanan saat udara bergerak cepat ini akan menjadi kunci utama saat merancang purwarupa <strong>Alat Penyemprot Pupuk Cair Tanpa Listrik (<em>Venturi Sprayer</em>)</strong> pada bagian proyek rekayasa di <strong>Tab 5 (LKPD 2)</strong>.
+      </div>
     </div>
 
     <div class="card">
@@ -749,6 +753,18 @@ window.MathJax = {
             <label style="font-size:0.83rem; color:var(--pink-neon); font-weight:600;">P2. Spesifikasi Desain &amp; Langkah Perakitan (<em>Create</em>):</label>
             <textarea id="edp_plan_konsep" rows="3" placeholder="Tuliskan ukuran dimensi pipa (d1, d2), tinggi pipa hisap (h), sudut pemasangan, dan langkah perakitan purwarupa..."></textarea>
           </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+            <label style="font-size:0.83rem; color:var(--pink-neon); font-weight:600;">P3. Sketsa Rancangan Purwarupa (<em>Blueprint</em> Desain):</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-outline" style="padding:3px 9px; font-size:0.75rem;" onclick="setWarnaSketsa('#FF7EB3')">Garis Pink</button>
+              <button type="button" class="btn-outline" style="padding:3px 9px; font-size:0.75rem;" onclick="setWarnaSketsa('#00E676')">Ukuran / Panah Hijau</button>
+              <button type="button" class="btn-outline" style="padding:3px 9px; font-size:0.75rem;" onclick="hapusSketsa()">Hapus Sketsa</button>
+            </div>
+          </div>
+          <canvas id="canvasSketsaPlan" width="820" height="190" style="height:190px; cursor:crosshair; touch-action:none;"></canvas>
+          <span style="font-size:0.76rem; color:var(--text-muted);">*Gunakan mouse atau layar sentuh untuk menggambar sketsa posisi botol, sedotan vertikal, sedotan tiup, serta ukuran diameternya.</span>
         </div>
       </div>
 
@@ -1451,6 +1467,26 @@ function renderEsai() {
     </div>
   `).join('');
 }
+
+const cSketsa = document.getElementById('canvasSketsaPlan');
+let warnaSketsa = '#FF7EB3', sedangGambar = false;
+if (cSketsa) {
+  const ctxS = cSketsa.getContext('2d');
+  ctxS.lineWidth = 2.5; ctxS.lineCap = 'round';
+  const getPos = (e) => {
+    const r = cSketsa.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (clientX - r.left) * (cSketsa.width / r.width), y: (clientY - r.top) * (cSketsa.height / r.height) };
+  };
+  const mulai = (e) => { sedangGambar = true; const p = getPos(e); ctxS.beginPath(); ctxS.moveTo(p.x, p.y); };
+  const gerak = (e) => { if (!sedangGambar) return; const p = getPos(e); ctxS.strokeStyle = warnaSketsa; ctxS.lineTo(p.x, p.y); ctxS.stroke(); };
+  const selesai = () => { sedangGambar = false; };
+  cSketsa.addEventListener('mousedown', mulai); cSketsa.addEventListener('mousemove', gerak); window.addEventListener('mouseup', selesai);
+  cSketsa.addEventListener('touchstart', mulai, {passive: true}); cSketsa.addEventListener('touchmove', gerak, {passive: true}); window.addEventListener('touchend', selesai);
+}
+function setWarnaSketsa(w) { warnaSketsa = w; }
+function hapusSketsa() { if (cSketsa) cSketsa.getContext('2d').clearRect(0, 0, cSketsa.width, cSketsa.height); }
 
 updateKontinuitas(); updateBernoulli(); renderLKPD3(); renderLKPD4(); renderPG(); renderEsai(); animateLabs();
 </script>
