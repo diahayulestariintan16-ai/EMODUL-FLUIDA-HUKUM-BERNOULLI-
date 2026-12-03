@@ -729,8 +729,28 @@ window.MathJax = {
         </div>
       </div>
 
-      <p style="color:var(--text-muted); font-size:0.88rem;">Rakitlah botol plastik berisi cairan pupuk, pasang satu sedotan secara vertikal tercelup ke dalam cairan, dan tiupkan udara cepat melalui sedotan mendatar tepat di atas ujung sedotan vertikal. Jelaskan rancangan desainmu (<em>Plan</em>) dan prinsip fisika mengapa cairan di dalam botol bisa naik dan menyembur menjadi kabut halus!</p>
-      <textarea id="edp_plan_konsep" rows="3" placeholder="Tuliskan rancangan desain (ukuran diameter pipa/sedotan, tinggi pipa hisap, bahan) serta penjelasan konsep Kontinuitas & Bernoulli pada alat penyemprot kelompokmu..."></textarea>
+      <div class="q-item" style="margin-top:14px;">
+        <h3 style="color:var(--pink-neon); margin-top:0;">Tahap 1 &amp; 2: Identifikasi Masalah &amp; Eksplorasi Ide (<em>Ask &amp; Imagine</em>)</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted);"><strong>A1. Rumusan Masalah &amp; Konsep Sains:</strong> Jelaskan prinsip fisika (Kontinuitas &amp; Hukum Bernoulli) mengapa tiupan udara cepat di atas ujung sedotan vertikal mampu mengangkat cairan di dalam botol hingga menyembur menjadi kabut halus!</p>
+        <textarea id="edp_ask_konsep" rows="2" placeholder="Tuliskan analisis hubungan kelajuan udara, penurunan tekanan statis, dan kenaikan cairan..."></textarea>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-top:8px;"><strong>IM1. Alternatif Ide Desain:</strong> Tuliskan minimal 2 variasi ide posisi/sudut sedotan atau ukuran lubang pipa tiup yang kelompokmu diskusikan sebelum memilih desain terbaik!</p>
+        <textarea id="edp_imagine_ide" rows="2" placeholder="Tuliskan alternatif ide posisi sudut pipa (misal 90° vs miring) dan alasan pemilihan ide terbaik..."></textarea>
+      </div>
+
+      <div class="q-item" style="margin-top:14px;">
+        <h3 style="color:var(--pink-neon); margin-top:0;">Tahap 3 &amp; 4: Perancangan Desain &amp; Pembuatan Purwarupa (<em>Plan &amp; Create</em>)</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted);">Rakitlah botol plastik berisi cairan pupuk, pasang satu sedotan secara vertikal tercelup ke dalam cairan, dan tiupkan udara cepat melalui sedotan mendatar tepat di atas ujung sedotan vertikal. Tuliskan rincian rancangan dan perakitan kelompokmu:</p>
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label style="font-size:0.83rem; color:var(--pink-neon); font-weight:600;">P1. Daftar Alat &amp; Bahan yang Digunakan:</label>
+            <textarea id="edp_plan_bahan" rows="3" placeholder="Contoh: Botol plastik 600 mL, 2 sedotan beda diameter (d1 = 8 mm, d2 = 5 mm), plastisin/lem tembak, penggaris..."></textarea>
+          </div>
+          <div>
+            <label style="font-size:0.83rem; color:var(--pink-neon); font-weight:600;">P2. Spesifikasi Desain &amp; Langkah Perakitan (<em>Create</em>):</label>
+            <textarea id="edp_plan_konsep" rows="3" placeholder="Tuliskan ukuran dimensi pipa (d1, d2), tinggi pipa hisap (h), sudut pemasangan, dan langkah perakitan purwarupa..."></textarea>
+          </div>
+        </div>
+      </div>
 
       <div class="q-item" style="margin-top:14px;">
         <h3 style="color:var(--pink-neon); margin-top:0;">Tahap 5: Uji Coba Purwarupa (<em>Test</em> — Desain Awal)</h3>
@@ -1178,8 +1198,20 @@ function simpanProyekLKPD2() {
   const r1 = document.getElementById('u1_rata').value || '0 cm';
   const r2 = document.getElementById('u2_rata').value || '0 cm';
   const selisih = document.getElementById('edp_selisih_lbl').innerText;
+  const proyekDetail = {
+    askKonsep: document.getElementById('edp_ask_konsep').value.trim(),
+    imagineIde: document.getElementById('edp_imagine_ide').value.trim(),
+    planBahan: document.getElementById('edp_plan_bahan').value.trim(),
+    planDesain: document.getElementById('edp_plan_konsep').value.trim(),
+    testEvaluasi: document.getElementById('edp_t1').value.trim(),
+    testDiagnosis: document.getElementById('edp_t2').value.trim(),
+    improveModifikasi: document.getElementById('edp_i1').value.trim(),
+    improveKesimpulan: document.getElementById('edp_i2').value.trim(),
+    rataUji1: r1,
+    rataUji2: r2
+  };
   document.getElementById('fb_lkpd2_proyek').innerHTML = `<span class="correct">✓ Data Proyek Venturi Sprayer tersimpan (Uji 1: ${r1} → Uji 2: ${r2} | ${selisih}).</span>`;
-  kirimProgress("Mengerjakan", `LKPD 2 Venturi (${r1} -> ${r2})`);
+  kirimProgress("Mengerjakan", `LKPD 2 Venturi (${r1} -> ${r2})`, proyekDetail);
 }
 
 function getPipeHalfHeight(x, A2) {
@@ -1368,16 +1400,20 @@ function selesaiEvaluasi() {
   if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise(); }
 }
 
-function kirimProgress(status, posisiSoal) {
+function kirimProgress(status, posisiSoal, proyekDetail = null) {
   if (!WEB_APP_URL.startsWith("http")) return;
   const st = hitungStatistik(), now = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
   const payload = {
     sessionId: SESSION_ID, waktuUpdate: now,
     nama: document.getElementById("namaSiswa").value.trim() || "Siswa Tanpa Nama",
     kelas: document.getElementById("kelasSiswa").value.trim() || "Kelas XI",
+    kelompok: document.getElementById("kelompokSiswa").value.trim() || "-",
     status: status, posisiSoal: posisiSoal, terjawab: st.terjawab,
     benar: st.benar, salah: st.salah, skor: st.skor, nomorBenar: st.nomorBenar
   };
+  if (proyekDetail) {
+    payload.proyekEDP = proyekDetail;
+  }
   document.getElementById("syncStatus").innerText = "● Menyinkronkan (" + status + ")...";
   fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
     .then(() => { document.getElementById("syncStatus").innerText = "● Tersimpan ke Sheets (" + now + ")"; });
